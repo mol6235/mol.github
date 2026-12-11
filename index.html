@@ -74,13 +74,22 @@ const os=selected("os"),ram=+selected("ram"),gpu=+selected("gpu"),engine=selecte
 const local=engine!=="colab";$("field-os").hidden=!local;$("field-ram").hidden=!local;$("field-gpu").hidden=!local||os==="Mac";
 $("results").replaceChildren();$("copyStatus").textContent="";
 const r=$("results");const table=node("div",undefined,"matrix");
-if(engine==="colab"){r.append(node("p",purpose==="vision"?"画像認識用のColabノートブックは未公開です。":"Colabで試す（PCのメモリは関係ありません）","result-head"));if(purpose==="vision")return;r.append(table);const b=row(table,"Qwen");const vs=node("div",undefined,"variants");vs.append(tile("2.5-1.5B","https://colab.research.google.com/github/mol6235/mol.github/blob/main/notebooks/LLM_Starter.ipynb","約3GB / Colabを開く","best"));b.append(vs);if(mod)b.append(node("p","改変版のColabノートブックは未公開です。","small"));return}
+if(engine==="colab"){
+r.append(node("p",purpose==="vision"?"画像認識用のColabノートブックは未公開です。":"Colabで試す（自分のPCのメモリは関係ありません）","result-head"));
+if(purpose==="vision")return;
+r.append(table);
+const b=row(table,"Qwen"),vs=node("div",undefined,"variants");
+vs.append(tile("2.5-1.5B","https://colab.research.google.com/github/mol6235/mol.github/blob/main/notebooks/LLM_Starter.ipynb","約3GB / 入門用","best"));b.append(vs);
+const bb=row(table,"Bonsai"),bv=node("div",undefined,"variants");
+bv.append(tile("8B（1bit）","https://colab.research.google.com/drive/1EzyAaQ2nwDv_1X0jaC5XiVC3ZREg9bdG?usp=sharing","約1.15GB（GGUF） / 開発元デモ",""));bb.append(bv);
+bb.append(node("p","GPUの利用枠・CCU消費と終了後のランタイム削除にご注意ください。","small"));
+if(mod)r.append(node("p","改変版のColabノートブックは未公開です。","small"));return}
 if(engine==="strata"){if(os==="Windows"&&gpu<6){r.append(node("p","専用GPUなし・不明の場合はLM Studioの小型モデルを推奨します。","result-head"));return}
 const best=os==="Mac"?(ram>=64?"Ultra":ram>=32?"Balanced":"Compact"):(gpu>=32?"Ultra":gpu>=24?"Balanced":"Compact");
 r.append(node("p","Qwen4-35B-A3B：Strataの3パックを比較","result-head"),node("p","青＝選択条件での候補。容量は共通PLE Q4込み。SSDへの退避により速度は低下する場合があります。","legend"),table);
 const b=row(table,"Qwen4"),vs=node("div",undefined,"variants");
 for(const [name,size] of [["Compact","23.01GB"],["Balanced","34.16GB"],["Ultra","39.60GB"]])vs.append(tile(name,"https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata",size,name===best?"best":name==="Ultra"||name==="Balanced"&&best==="Compact"?"out":""));
-b.append(vs);if(mod)extra(b,"SC117 Abliterated","https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata","同じ3パック構成。容量・対応エンジンを配布元で確認。");return}
+b.append(vs);if(mod)extra(b,"SC117 Abliterated","https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-Strata","同じ3パック構成。容量・対応エンジンを配布元で確認。");const bp=node('p',undefined,'small');bp.append(node('span','BonsaiのStrata対応は未確認です。'),link('Bonsai公式実行ツール','https://github.com/PrismML-Eng/Bonsai-demo'));r.append(bp);return}
 const budget=os==="Mac"?ram*.68:gpu?Math.min(ram*.68,gpu*.82):Math.min(ram*.48,8);
 const rank=m=>{const i=order[purpose].findIndex(x=>m.tag.startsWith(x));return i<0?99:i};
 const eligible=m=>m.gb<=budget&&m.skills.includes(purpose);
@@ -97,6 +106,26 @@ if(budget>=37)extra(b,"Qwen4-35B-A3B Abliterated GGUF","https://huggingface.co/S
 if(budget>=18)extra(b,"Qwen3.8-27B Uncensored GGUF","https://huggingface.co/orcarouter/Qwen3.8-27B-Uncensored-GGUF","OrcaRouter・量子化サイズを確認。");
 if(budget>=4)extra(b,"Qwen3.5-4B Abliterated系","https://huggingface.co/models?search=Qwen3.5-4B-abliterated","小型の派生版を探す（個別の動作は未検証）。");
 }
+}
+// Bonsai: use the model catalog of the selected engine; different quantizations are not interchangeable.
+{
+const b=row(table,"Bonsai"),vs=node("div",undefined,"variants");
+const entries=engine==="ollama"?[
+{title:"2 · 2B",gb:.911,size:"0.91GB",tag:"bonsai-2:2b"},
+{title:"2 · 4B",gb:1.6,size:"1.6GB",tag:"bonsai-2:4b"},
+{title:"2 · 9B",gb:3.2,size:"3.2GB",tag:"bonsai-2:9b"},
+{title:"2 · 27B",gb:8.3,size:"8.3GB",tag:"bonsai-2:27b"}
+]:[
+{title:"27B · 1bit",gb:3.9,size:"約3.9GB",url:"https://lmstudio.ai/models/bonsai-27b"},
+{title:"27B · Ternary",gb:7.2,size:"約7.2GB",url:"https://lmstudio.ai/models/bonsai-27b"}
+];
+for(const m of entries){
+const ok=m.gb+(purpose==="vision"?1:0)<=budget;
+const url=m.url||"https://registry.ollama.com/library/"+m.tag;
+vs.append(tile(m.title,url,m.size+(ok?" / 軽量候補":" / 条件外"),ok?"":"out",ok&&engine==="ollama"?"ollama run "+m.tag:null));
+}b.append(vs);
+const p=node("p",undefined,"small");p.append(node("span","少ないメモリで動くモデルです。画像入力用の補助ファイル・実行メモリは別途必要になる場合があります。"),node("span"," "),link("8B・2.5 27B（公式実行ツール）","https://github.com/PrismML-Eng/Bonsai-demo"));b.append(p);
+const p2=node("p",undefined,"small");p2.append(link("Bonsai 2.5 27B","https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF"),node("span"," は約6〜7.7GB（MTPなし）。公式ツールまたは対応した新しいllama.cppで実行できます。"));b.append(p2);
 }
 if(engine==="lm"){const p=node("p",undefined,"small");p.append(link("LM Studioのモデル検索","https://lmstudio.ai/models"),node("span"," で該当モデルの対応量子化版を選択。"));r.append(p)}
 if(os==="Windows"&&gpu===0)r.append(node("p","専用GPUなしの場合はCPU推論となり、速度が低下することがあります。","small"));
