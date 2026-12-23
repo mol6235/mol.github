@@ -12,9 +12,11 @@
 .wrap{max-width:640px;margin:auto;padding:16px 12px 28px}header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}h1{font-size:22px;letter-spacing:-.03em;margin:0;font-weight:800}.counter{display:flex;gap:6px;align-items:center}.counter span{font-size:14px;font-weight:750;min-width:53px;text-align:center}.btn{border:1px solid var(--border);background:#202c2e;border-radius:8px;padding:9px 12px;font-size:14px;font-weight:700;text-align:center}.counter button{width:42px;height:42px;padding:0;font-size:22px}.primary{background:var(--accent);border-color:var(--accent);color:#122006;font-weight:850}
 .screen{background:#111c17;border:1px solid #425747;border-radius:11px;padding:15px 12px 13px;margin-bottom:12px;min-height:104px}.formula{font:600 clamp(16px,4.4vw,21px)/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b5c8b8;overflow-wrap:anywhere}.result{font:850 clamp(28px,8vw,46px)/1.18 ui-monospace,SFMono-Regular,Menlo,monospace;color:#eaffcb;overflow-wrap:anywhere;margin-top:8px}.result.invalid{color:var(--amber);font:650 15px/1.4 system-ui}.board-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--muted);font-size:12px}.board{display:flex;flex-wrap:wrap;align-items:center;gap:7px 0;min-height:42px;margin-bottom:14px}.unit{display:flex;align-items:center;flex-shrink:0}.digit{height:46px;min-width:36px;padding:0 5px;display:flex;align-items:center;justify-content:center;background:#293638;border:1px solid #52625f;border-radius:6px;font:850 23px/1 ui-monospace,monospace;max-width:150px}.digit.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}.par{font:800 14px/1 ui-monospace,monospace;color:var(--amber);overflow-wrap:anywhere}.gap{width:29px;height:44px;border:1px dashed #53615b;border-radius:6px;margin:0 2px;background:#182123;color:var(--accent);font:800 21px/1 ui-monospace,monospace;padding:0}.gap.join{color:var(--muted);font-size:17px}.gap.sel{color:#152004;background:var(--accent);border-color:var(--accent)}
 .editor{border-top:1px solid var(--border);padding-top:10px}.selection{color:var(--muted);font-size:13px;margin-bottom:7px;min-height:19px}.palette,.parkeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.parkeys{grid-template-columns:repeat(5,minmax(0,1fr))}.key{height:44px;border:1px solid var(--border);background:#263233;border-radius:7px;font:800 23px/1 ui-monospace,monospace;padding:0}.key:last-child{font:750 13px/1 system-ui}.key.chosen{background:var(--accent);color:#142004;border-color:var(--accent)}.parkeys .btn{height:44px;padding:4px 2px;font-size:14px;background:#292e23;border-color:#6b603c}.actions{display:flex;gap:7px;margin-top:12px}.actions .btn{flex:1;min-height:44px;padding:8px 4px}.actions .primary{flex:2}.message{font-size:13px;color:var(--amber);margin-top:8px}.rules{margin:16px 0 0;border-top:1px solid var(--border);padding-top:10px;color:var(--muted);font-size:13px}.rules summary{cursor:pointer;color:var(--ink);font-size:14px;font-weight:650}.rules ul{padding-left:20px;margin:8px 0;line-height:1.65}
-.overlay{position:fixed;inset:0;z-index:5;background:#07100deb;display:grid;place-items:center;overflow:auto;backdrop-filter:blur(5px)}.overlay[hidden]{display:none}.share-panel{width:min(96vw,720px);max-height:96dvh;overflow:auto;padding:12px}.share-panel canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--border);background:#10191b}.share-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.share-actions>*{flex:1 1 110px;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:8px 5px}.share-actions>a:not(.primary){color:var(--ink)}.share-note{font-size:12px;color:var(--muted);margin:6px 0 10px;min-height:1.3em;text-align:center}.close{display:block;margin:auto;min-height:44px;width:120px}.sr-only{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.overlay{position:fixed;inset:0;z-index:5;background:#07100deb;display:grid;place-items:center;overflow:auto;backdrop-filter:blur(5px)}.overlay[hidden]{display:none}.share-panel{width:min(100vw,1200px);max-height:100dvh;overflow:auto;padding:10px 8px calc(10px + env(safe-area-inset-bottom))}.share-panel canvas{display:block;width:100%;height:auto;max-height:calc(100dvh - 170px);object-fit:contain;border-radius:10px;border:1px solid var(--border);background:#10191b}.share-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.share-actions>*{flex:1 1 110px;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:8px 5px}.share-actions>a:not(.primary){color:var(--ink)}.share-note{font-size:12px;color:var(--muted);margin:6px 0 10px;min-height:1.3em;text-align:center}.close{display:block;margin:auto;min-height:44px;width:120px}.sr-only{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 @media(max-width:420px){.wrap{padding:12px 10px 24px}header{margin-bottom:8px}h1{font-size:20px}.digit{min-width:32px;height:43px;font-size:21px;padding:0 4px}.gap{width:25px;height:42px;margin:0 2px;font-size:20px}.screen{min-height:96px;padding:12px}.palette,.parkeys{gap:4px}.parkeys .btn{font-size:13px}.board{margin-bottom:9px}.share-actions>*{font-size:13px}.board-label{font-size:11px}}
 .share-hint{font-size:14px;color:var(--muted);text-align:center;margin:16px 0 0;line-height:1.5}
+.share-hint a{color:var(--accent);font-weight:750;text-underline-offset:3px}.share-hint a[aria-disabled="true"]{opacity:.45;pointer-events:none}.share-actions{display:grid;grid-template-columns:1fr 1fr}.share-actions #share-x{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:#122006;font-size:16px;font-weight:850}.share-actions #save-card{background:#202c2e;border-color:var(--border);color:var(--ink)}
+@media(max-width:600px){.share-panel{padding:8px 3px calc(12px + env(safe-area-inset-bottom))}.share-panel canvas{border-radius:6px}.share-actions,.share-note{margin-left:7px;margin-right:7px}}
 </style>
 </head>
 <body>
@@ -27,12 +29,12 @@
 <div class="actions"><button class="btn" id="undo">戻す</button><button class="btn" id="clear">リセット</button><button class="btn primary" id="share-current">画像・共有</button></div>
 <div id="message" class="message" role="status" hidden></div>
 <details class="rules" open><summary>ルール</summary><ul><li>1〜N（最大20）を順番固定で全て1回だけ使用。連結も可。</li><li>数字の間：+ − × ÷ ^ 連結。数字をタップ：( ) √ !。</li><li>階乗は0〜50の整数。平方根は正確な非負の有理数に限る。累乗は整数指数±100まで。</li><li>小数点、切り捨て、剰余、対数、三角関数なし。分数も厳密に計算。</li></ul></details>
-<p class="share-hint">面白い数字ができたら、スクショを撮ってXで共有しよう！</p>
+<p class="share-hint">面白い数字ができたら、スクショを撮って<a id="share-x-main" target="_blank" rel="noopener noreferrer">Xで共有</a>しよう！</p>
 </main>
 <div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-label="数式カード"><div class="share-panel">
-<canvas id="result-card" width="1200" height="675" role="img" aria-label="数式カード"></canvas>
+<canvas id="result-card" width="1200" height="900" role="img" aria-label="数式カード"></canvas>
 <div class="sr-only" id="win-num"></div><div class="sr-only" id="win-eq"></div>
-<div class="share-actions"><a class="btn primary" id="save-card" download>画像を保存</a><button class="btn" id="share-card">画像を共有</button><a class="btn" id="share-x" target="_blank" rel="noopener noreferrer">Xでリンクを共有</a></div>
+<div class="share-actions"><a class="btn" id="share-x" target="_blank" rel="noopener noreferrer">Xで投稿する</a><a class="btn" id="save-card" download>画像を保存</a><button class="btn" id="share-card">画像を共有</button></div>
 <p id="share-note" class="share-note" role="status"></p><button class="btn close" id="close">戻る</button></div></div>
 <script>
 (function(root){
@@ -74,6 +76,9 @@ root.NumberPuzzle={calc};if(typeof module!=='undefined')module.exports={calc};
 </script><script>
 'use strict';
 const {calc}=NumberPuzzle,$=id=>document.getElementById(id);
+const SHARE_URL='https://mol6235.github.io/mol.github/67-simulator/';
+function xPostText(e,value){const t=e.replaceAll('-','−')+' = '+value;return t.length<=235?t:'67 simulator'}
+function xPostUrl(e,value){return 'https://twitter.com/intent/tweet?'+new URLSearchParams({text:xPostText(e,value),url:SHARE_URL}).toString()}
 let n=6,ops=[],left=[],right=[],sel={kind:'gap',i:0},history=[];
 function message(str){$('message').hidden=!str;$('message').textContent=str}
 function btn(label,cls,action,title){let b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=action;if(title)b.setAttribute('aria-label',title);return b}
@@ -106,7 +111,7 @@ function render(){
  $('length').textContent='1〜'+n;$('less').disabled=n<=1;$('more').disabled=n>=20;$('undo').disabled=!history.length;
  renderBoard();renderPalette();
  const e=expression(),r=$('result');$('formula').textContent=e.replaceAll('-','−');
- try{let [a,b]=calc(e);r.textContent='= '+(b===1n?a.toString():a+'/'+b);r.className='result';$('share-current').disabled=false}catch(err){r.textContent=err.message;r.className='result invalid';$('share-current').disabled=true}
+ try{let [a,b]=calc(e),value=b===1n?a.toString():a+'/'+b;r.textContent='= '+value;r.className='result';$('share-current').disabled=false;$('share-x-main').href=xPostUrl(e,value);$('share-x-main').removeAttribute('aria-disabled')}catch(err){r.textContent=err.message;r.className='result invalid';$('share-current').disabled=true;$('share-x-main').removeAttribute('href');$('share-x-main').setAttribute('aria-disabled','true')}
 }
 $('less').onclick=()=>{if(n<=1)return;snapshot();n--;ops.pop();left.pop();right.pop();sel={kind:n>1?'gap':'digit',i:0};message('');render()};
 $('more').onclick=()=>{if(n>=20)return;snapshot();n++;ops.push('');left.push('');right.push('');sel={kind:'gap',i:n-2};message('');render()};
@@ -123,7 +128,6 @@ function startWith67(){
 }
 startWith67();
 </script><script>
-const SHARE_URL='https://mol6235.github.io/mol.github/67-simulator/';
 let activeCard=null;
 function drawCard(value,e){
  const c=$('result-card'),ctx=c.getContext('2d'),W=c.width,H=c.height;
@@ -133,22 +137,21 @@ function drawCard(value,e){
   let px=initial;while(px>min){ctx.font=weight+' '+px+'px ui-monospace, SFMono-Regular, Menlo, monospace';if(ctx.measureText(t).width<=maxWidth)break;px-=2}return px;
  }
  const equation=e.replaceAll('-','−');
- ctx.fillStyle='#ecf8e4';fit(value,214,1085,8,900);ctx.fillText(value,W/2,252);
- ctx.fillStyle='#b8c9c5';fit(equation,57,1085,8,650);ctx.fillText(equation,W/2,444);
+ ctx.fillStyle='#ecf8e4';fit(value,300,1120,8,900);ctx.fillText(value,W/2,330);
+ ctx.fillStyle='#b8c9c5';fit(equation,76,1120,8,650);ctx.fillText(equation,W/2,610);
  c.setAttribute('aria-label',value+'：'+equation);
  $('win-num').textContent=value;$('win-eq').textContent=equation;
  const url=c.toDataURL('image/png'),raw=atob(url.split(',')[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  const fileName='number-'+value.replace(/[^0-9-]/g,'_').slice(0,64)+'.png';
  const file=new File([bytes],fileName,{type:'image/png'});
- const fullText=equation+' = '+value;
- const text=fullText.length<=235?fullText:'数字を発見した！';
+ const text=xPostText(equation,value);
  if(activeCard?.blobUrl)URL.revokeObjectURL(activeCard.blobUrl);
  const blobUrl=URL.createObjectURL(file);activeCard={value,expression:equation,file,url,blobUrl,text};
  $('save-card').href=blobUrl;$('save-card').download=fileName;
- $('share-x').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text,url:SHARE_URL}).toString();
+ $('share-x').href=xPostUrl(equation,value);
  const native=typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]});
  $('share-card').textContent=native?'画像を共有':'画像を共有（保存）';
- $('share-note').textContent=native?'共有先を選択できます。Xに直接画像を添付できない場合は画像を保存してください。':'Xには保存した画像を添付してください。リンクも共有できます。';
+ $('share-note').textContent=native?'Xの投稿画面では数式とURLが入力済み。画像は保存して添付、または共有メニューから送れます。':'Xの投稿画面では数式とURLが入力済み。画像は保存して添付してください。';
 }
 function saveCard(){
  if(!activeCard)return;$('save-card').click();
