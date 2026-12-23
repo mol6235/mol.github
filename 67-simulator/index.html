@@ -18,19 +18,20 @@
 .share-hint a{color:var(--accent);font-weight:750;text-underline-offset:3px}.share-hint a[aria-disabled="true"]{opacity:.45;pointer-events:none}.share-actions{display:grid;grid-template-columns:1fr 1fr}.share-actions #share-x{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:#122006;font-size:16px;font-weight:850}.share-actions #save-card{background:#202c2e;border-color:var(--border);color:var(--ink)}
 @media(max-width:600px){.share-panel{padding:8px 3px calc(12px + env(safe-area-inset-bottom))}.share-panel canvas{border-radius:6px}.share-actions,.share-note{margin-left:7px;margin-right:7px}}
 .actions .x-direct{flex:1.25;display:flex;align-items:center;justify-content:center;background:#e8f0e9;color:#0f1517;text-decoration:none;border-color:#e8f0e9;font-weight:850}.actions .x-direct[aria-disabled="true"]{pointer-events:none;opacity:.4}.actions .primary{flex:1.5}@media(max-width:420px){.actions .btn{font-size:13px}}
+.heading{min-width:0}.lang{display:flex;gap:4px;margin-top:4px}.lang button{font-size:12px;font-weight:650;padding:3px 8px;line-height:1.35;min-height:25px;border:1px solid var(--border);background:var(--surface);border-radius:5px;color:var(--muted)}.lang button[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}.actions{flex-wrap:wrap}.actions .btn{white-space:nowrap}.actions .x-direct{white-space:nowrap}.parkeys .btn{white-space:nowrap}.board-label{line-height:1.4}
 </style>
 </head>
 <body>
 <main class="wrap">
-<header><h1>67 simulator</h1><div class="counter"><button class="btn" id="less" aria-label="数字を減らす">−</button><span id="length"></span><button class="btn" id="more" aria-label="数字を増やす">＋</button></div></header>
+<header><div class="heading"><h1>67 simulator</h1><div class="lang" role="group" aria-label="Language"><button type="button" id="lang-ja" lang="ja">日本語</button><button type="button" id="lang-en" lang="en">English</button></div></div><div class="counter"><button class="btn" id="less" aria-label="数字を減らす">−</button><span id="length"></span><button class="btn" id="more" aria-label="数字を増やす">＋</button></div></header>
 <div class="screen"><div class="formula" id="formula"></div><div id="result" class="result" aria-live="polite"></div></div>
-<div class="board-label">数字の間：演算子　数字自体：( ) √ !</div>
+<div class="board-label" id="board-label">数字の間：演算子　数字自体：( ) √ !</div>
 <div class="board" id="board"></div>
 <div class="editor"><div class="selection" id="selection"></div><div class="palette" id="palette"></div></div>
 <div class="actions"><button class="btn" id="undo">戻す</button><button class="btn" id="clear">リセット</button><button class="btn primary" id="share-current">画像・共有</button><a class="btn x-direct" id="share-x-main" href="https://x.com/intent/tweet?text=67%20simulator%0Ahttps%3A%2F%2Fmol6235.github.io%2Fmol.github%2F67-simulator%2F">Xで共有</a></div>
 <div id="message" class="message" role="status" hidden></div>
-<details class="rules" open><summary>ルール</summary><ul><li>1〜N（最大20）を順番固定で全て1回だけ使用。連結も可。</li><li>数字の間：+ − × ÷ ^ 連結。数字をタップ：( ) √ !。</li><li>階乗は0〜50の整数。平方根は正確な非負の有理数に限る。累乗は整数指数±100まで。</li><li>小数点、切り捨て、剰余、対数、三角関数なし。分数も厳密に計算。</li></ul></details>
-<p class="share-hint">面白い数字ができたら、スクショを撮ってXで共有しよう！</p>
+<details class="rules" open><summary id="rules-heading">ルール</summary><ul><li id="rule-1">1〜N（最大20）を順番固定で全て1回だけ使用。連結も可。</li><li id="rule-2">数字の間：+ − × ÷ ^ 連結。数字をタップ：( ) √ !。</li><li id="rule-3">階乗は0〜50の整数。平方根は正確な非負の有理数に限る。累乗は整数指数±100まで。</li><li id="rule-4">小数点、切り捨て、剰余、対数、三角関数なし。分数も厳密に計算。</li></ul></details>
+<p class="share-hint" id="share-hint">面白い数字ができたら、スクショを撮ってXで共有しよう！</p>
 </main>
 <div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-label="数式カード"><div class="share-panel">
 <canvas id="result-card" width="1200" height="900" role="img" aria-label="数式カード"></canvas>
@@ -77,9 +78,53 @@ root.NumberPuzzle={calc};if(typeof module!=='undefined')module.exports={calc};
 </script><script>
 'use strict';
 const {calc}=NumberPuzzle,$=id=>document.getElementById(id);
+let lang=(navigator.language||'en').toLowerCase().startsWith('ja')?'ja':'en';
+try{const saved=localStorage.getItem('67-simulator-language');if(saved==='ja'||saved==='en')lang=saved}catch{}
+const t=(ja,en)=>lang==='ja'?ja:en;
+const labels={
+ 'board-label':['数字の間：演算子　数字自体：( ) √ !','Tap gaps for operators; numbers for ( ) √ !'],
+ undo:['戻す','Undo'],clear:['リセット','Reset'],'share-current':['画像・共有','Image'],'share-x-main':['Xで共有','Share on X'],
+ 'rules-heading':['ルール','Rules'],
+ 'rule-1':['1〜N（最大20）を順番固定で全て1回だけ使用。連結も可。','Use every number from 1 to N (up to 20), once, in order. Joining numbers is allowed.'],
+ 'rule-2':['数字の間：+ − × ÷ ^ 連結。数字をタップ：( ) √ !。','Between numbers: + − × ÷ ^ or join. Tap numbers to add ( ) √ !.'],
+ 'rule-3':['階乗は0〜50の整数。平方根は正確な非負の有理数に限る。累乗は整数指数±100まで。','Factorials: integers 0–50. Square roots: exact non-negative rational results. Integer exponents: −100 to 100.'],
+ 'rule-4':['小数点、切り捨て、剰余、対数、三角関数なし。分数も厳密に計算。','No decimals, rounding, remainder, logarithms or trigonometry. Fractions are exact.'],
+ 'share-hint':['面白い数字ができたら、スクショを撮ってXで共有しよう！','Found a funny number? Take a screenshot and share it on X!'],
+ 'share-x':['Xで共有','Share on X'],'save-card':['画像を保存','Save image'],'share-card':['画像を共有','Share image'],close:['戻る','Back']
+};
+const errors={
+ '0では割れません':'Cannot divide by zero',
+ '数値が大きすぎます':'Number is too large',
+ '無効な記号':'Invalid symbol',
+ '括弧を確認':'Check parentheses',
+ '式を確認':'Check the expression',
+ '階乗は0〜50の整数まで':'Factorials require an integer from 0 to 50',
+ '負の平方根は不可':'Square root of a negative number is not allowed',
+ '厳密な平方根になる数を選んでください':'Choose a number with an exact square root',
+ '!! は使えません。必要なら括弧で区切ってください':'Double factorial is not allowed. Use parentheses if needed.',
+ '累乗の指数は整数±100まで':'Exponents must be integers from −100 to 100',
+ '同じ位置の記号は8個まで':'Up to 8 symbols in each position'
+};
+function translateError(msg){return lang==='ja'?msg:(errors[msg]||'Check the expression')}
+function applyLanguage(){
+ document.documentElement.lang=lang;
+ for(const [id,pair] of Object.entries(labels))$(id).textContent=t(...pair);
+ $('lang-ja').setAttribute('aria-pressed',String(lang==='ja'));$('lang-en').setAttribute('aria-pressed',String(lang==='en'));
+ $('less').setAttribute('aria-label',t('数字を減らす','Fewer numbers'));
+ $('more').setAttribute('aria-label',t('数字を増やす','More numbers'));
+ $('overlay').setAttribute('aria-label',t('数式カード','Result card'));
+ $('result-card').setAttribute('aria-label',t('数式カード','Result card'));
+}
+function setLang(next){lang=next;try{localStorage.setItem('67-simulator-language',lang)}catch{}applyLanguage();message('');render()}
+$('lang-ja').onclick=()=>setLang('ja');$('lang-en').onclick=()=>setLang('en');
 const SHARE_URL='https://mol6235.github.io/mol.github/67-simulator/';
-function xPostText(e,value){const t=e.replaceAll('-','−')+' = '+value;return t.length<=235?t:'67 simulator'}
-function xPostUrl(e,value){return "https://x.com/intent/tweet?text="+encodeURIComponent("67 simulator\n"+xPostText(e,value)+"\n"+SHARE_URL)}
+function xPostText(e,value){
+ const intro=t(value+' を作れました！','I made '+value+'.'),eq=e.replaceAll('-','−')+' = '+value,tag='#67simulator';
+ const weight=s=>Array.from(s).reduce((sum,c)=>sum+(c.codePointAt(0)>0x10ff?2:1),0);
+ const full=intro+'\n'+eq+'\n'+tag,short=intro+'\n'+tag;
+ return weight(full)<=250?full:weight(short)<=250?short:t('面白い数字を作れました！','I made a number!')+'\n'+tag;
+}
+function xPostUrl(e,value){return "https://x.com/intent/tweet?text="+encodeURIComponent(xPostText(e,value)+"\n"+SHARE_URL)}
 let n=6,ops=[],left=[],right=[],sel={kind:'gap',i:0},history=[];
 function message(str){$('message').hidden=!str;$('message').textContent=str}
 function btn(label,cls,action,title){let b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=action;if(title)b.setAttribute('aria-label',title);return b}
@@ -91,34 +136,34 @@ function renderBoard(){
  let board=$('board');board.replaceChildren();
  for(let i=0;i<n;i++){
   let unit=document.createElement('div');unit.className='unit';
-  let d=btn('','digit'+(sel.kind==='digit'&&sel.i===i?' sel':''),()=>choose('digit',i),'数字 '+(i+1)+' の記号');
+  let d=btn('','digit'+(sel.kind==='digit'&&sel.i===i?' sel':''),()=>choose('digit',i),t('数字 '+(i+1)+' の記号','Symbols for '+(i+1)));
   let l=document.createElement('span'),r=document.createElement('span');l.className=r.className='par';l.textContent=left[i];r.textContent=right[i];d.append(l,document.createTextNode(i+1),r);unit.append(d);
-  if(i<n-1){let b=btn(ops[i]==='-'?'−':ops[i]||'·','gap'+(!ops[i]?' join':'')+(sel.kind==='gap'&&sel.i===i?' sel':''),()=>choose('gap',i),(i+1)+' と '+(i+2)+' の間：'+(ops[i]||'連結'));unit.append(b)}
+  if(i<n-1){let b=btn(ops[i]==='-'?'−':ops[i]||'·','gap'+(!ops[i]?' join':'')+(sel.kind==='gap'&&sel.i===i?' sel':''),()=>choose('gap',i),t((i+1)+' と '+(i+2)+' の間：'+(ops[i]||'連結'),'Between '+(i+1)+' and '+(i+2)+': '+(ops[i]||'Join')));unit.append(b)}
   board.append(unit);
  }
 }
 function renderPalette(){
  let p=$('palette');p.replaceChildren();
  if(sel.kind==='gap'){
-  p.className='palette';$('selection').textContent=(sel.i+1)+' と '+(sel.i+2)+' の間';
-  for(const op of ['+','-','×','÷','^',''])p.append(btn(op==='-'?'−':op||'連結','key'+(ops[sel.i]===op?' chosen':''),()=>{snapshot();ops[sel.i]=op;if(sel.i<n-2)sel.i++;message('');render()}))
+  p.className='palette';$('selection').textContent=t((sel.i+1)+' と '+(sel.i+2)+' の間','Between '+(sel.i+1)+' and '+(sel.i+2));
+  for(const op of ['+','-','×','÷','^',''])p.append(btn(op==='-'?'−':op||t('連結','Join'),'key'+(ops[sel.i]===op?' chosen':''),()=>{snapshot();ops[sel.i]=op;if(sel.i<n-2)sel.i++;message('');render()}))
  }else{
-  p.className='parkeys';$('selection').textContent=(sel.i+1)+' の前後：'+left[sel.i]+(sel.i+1)+right[sel.i];
-  function append(side,symbol){let arr=side==='left'?left:right,i=sel.i;if(arr[i].length>=8){message('同じ位置の記号は8個まで');return}snapshot();arr[i]+=symbol;message('');render()}
-  p.append(btn('左に (','btn',()=>append('left','(')),btn('左に √','btn',()=>append('left','√')),btn('右に )','btn',()=>append('right',')')),btn('右に !','btn',()=>append('right','!')),btn('解除','btn',()=>{if(!left[sel.i]&&!right[sel.i])return;snapshot();left[sel.i]=right[sel.i]='';message('');render()}));
+  p.className='parkeys';$('selection').textContent=t((sel.i+1)+' の前後：','Around '+(sel.i+1)+': ')+left[sel.i]+(sel.i+1)+right[sel.i];
+  function append(side,symbol){let arr=side==='left'?left:right,i=sel.i;if(arr[i].length>=8){message(translateError('同じ位置の記号は8個まで'));return}snapshot();arr[i]+=symbol;message('');render()}
+  p.append(btn(t('左に (','( Left'),'btn',()=>append('left','(')),btn(t('左に √','√ Left'),'btn',()=>append('left','√')),btn(t('右に )',') Right'),'btn',()=>append('right',')')),btn(t('右に !','! Right'),'btn',()=>append('right','!')),btn(t('解除','Clear'),'btn',()=>{if(!left[sel.i]&&!right[sel.i])return;snapshot();left[sel.i]=right[sel.i]='';message('');render()}));
  }
 }
 function render(){
- $('length').textContent='1〜'+n;$('less').disabled=n<=1;$('more').disabled=n>=20;$('undo').disabled=!history.length;
+ $('length').textContent=t('1〜','1–')+n;$('less').disabled=n<=1;$('more').disabled=n>=20;$('undo').disabled=!history.length;
  renderBoard();renderPalette();
  const e=expression(),r=$('result');$('formula').textContent=e.replaceAll('-','−');
- try{let [a,b]=calc(e),value=b===1n?a.toString():a+'/'+b;r.textContent='= '+value;r.className='result';$('share-current').disabled=false;$('share-x-main').href=xPostUrl(e,value);$('share-x-main').removeAttribute('aria-disabled')}catch(err){r.textContent=err.message;r.className='result invalid';$('share-current').disabled=true;$('share-x-main').removeAttribute('href');$('share-x-main').setAttribute('aria-disabled','true')}
+ try{let [a,b]=calc(e),value=b===1n?a.toString():a+'/'+b;r.textContent='= '+value;r.className='result';$('share-current').disabled=false;$('share-x-main').href=xPostUrl(e,value);$('share-x-main').removeAttribute('aria-disabled')}catch(err){r.textContent=translateError(err.message);r.className='result invalid';$('share-current').disabled=true;$('share-x-main').removeAttribute('href');$('share-x-main').setAttribute('aria-disabled','true')}
 }
 $('less').onclick=()=>{if(n<=1)return;snapshot();n--;ops.pop();left.pop();right.pop();sel={kind:n>1?'gap':'digit',i:0};message('');render()};
 $('more').onclick=()=>{if(n>=20)return;snapshot();n++;ops.push('');left.push('');right.push('');sel={kind:'gap',i:n-2};message('');render()};
 $('clear').onclick=()=>{snapshot();reset()};
 $('undo').onclick=()=>{let p=history.pop();if(!p)return;({n,ops,left,right,sel}=p);message('');render()};
-$('share-current').onclick=()=>{try{const e=expression(),[a,b]=calc(e),value=b===1n?a.toString():a+'/'+b;drawCard(value,e);$('overlay').hidden=false;$('close').focus()}catch(err){message(err.message)}};
+$('share-current').onclick=()=>{try{const e=expression(),[a,b]=calc(e),value=b===1n?a.toString():a+'/'+b;drawCard(value,e);$('overlay').hidden=false;$('close').focus()}catch(err){message(translateError(err.message))}};
 $('close').onclick=()=>{$('overlay').hidden=true;$('share-current').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('overlay').hidden){$('close').click();return}if(!$('overlay').hidden||sel.kind!=='gap')return;let op={'*':'×','/':'÷','+':'+','-':'-','^':'^',' ':'','Backspace':''}[e.key];if(op!==undefined&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();snapshot();ops[sel.i]=op;if(sel.i<n-2)sel.i++;render()}});
 const startingFormulas=[["+","+","","+","×"],["+","×","+","+",""],["-","+","×","+",""],["×","×","","+","-"],["","+","-","+",""]];
@@ -127,6 +172,7 @@ function startWith67(){
  ops=[...startingFormulas[Math.floor(Math.random()*startingFormulas.length)]];
  sel={kind:'gap',i:0};history=[];message('');render();
 }
+applyLanguage();
 startWith67();
 </script><script>
 let activeCard=null;
@@ -140,7 +186,7 @@ function drawCard(value,e){
  const equation=e.replaceAll('-','−');
  ctx.fillStyle='#ecf8e4';fit(value,300,1120,8,900);ctx.fillText(value,W/2,330);
  ctx.fillStyle='#b8c9c5';fit(equation,76,1120,8,650);ctx.fillText(equation,W/2,610);
- c.setAttribute('aria-label',value+'：'+equation);
+ c.setAttribute('aria-label',value+t('：',': ')+equation);
  $('win-num').textContent=value;$('win-eq').textContent=equation;
  const url=c.toDataURL('image/png'),raw=atob(url.split(',')[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  const fileName='number-'+value.replace(/[^0-9-]/g,'_').slice(0,64)+'.png';
@@ -151,18 +197,18 @@ function drawCard(value,e){
  $('save-card').href=blobUrl;$('save-card').download=fileName;
  $('share-x').href=xPostUrl(equation,value);
  const native=typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]});
- $('share-card').textContent=native?'画像を共有':'画像を共有（保存）';
- $('share-note').textContent=native?'Xの投稿画面では数式とURLが入力済み。画像は保存して添付、または共有メニューから送れます。':'Xの投稿画面では数式とURLが入力済み。画像は保存して添付してください。';
+ $('share-card').textContent=native?t('画像を共有','Share image'):t('画像を共有（保存）','Share image (save)');
+ $('share-note').textContent=native?t('Xの投稿画面では数式とURLが入力済み。画像は保存して添付、または共有メニューから送れます。','X opens with the equation and URL. Save and attach the image, or use the share menu.'):t('Xの投稿画面では数式とURLが入力済み。画像は保存して添付してください。','X opens with the equation and URL. Save the image and attach it.');
 }
 function saveCard(){
  if(!activeCard)return;$('save-card').click();
 }
-$('save-card').onclick=()=>{$('share-note').textContent='画像のダウンロードを開始します。Xでは保存された画像を添付してください。'};
+$('save-card').onclick=()=>{$('share-note').textContent=t('画像のダウンロードを開始します。Xでは保存された画像を添付してください。','Downloading the image. Attach the saved image on X.')};
 $('share-card').onclick=async()=>{
  if(!activeCard)return;
  const card=activeCard;const files=[card.file];
  if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files})){
-  try{const all={files,text:card.text,url:SHARE_URL};await navigator.share(navigator.canShare(all)?all:{files});$('share-note').textContent='共有メニューに送信しました。';return}
+  try{const all={files,text:card.text,url:SHARE_URL};await navigator.share(navigator.canShare(all)?all:{files});$('share-note').textContent=t('共有メニューに送信しました。','Sent to the share menu.');return}
   catch(e){if(e.name==='AbortError')return}
  }
  saveCard();
