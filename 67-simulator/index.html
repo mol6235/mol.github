@@ -14,6 +14,7 @@
 .editor{border-top:1px solid var(--border);padding-top:10px}.selection{color:var(--muted);font-size:13px;margin-bottom:7px;min-height:19px}.palette,.parkeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.parkeys{grid-template-columns:repeat(5,minmax(0,1fr))}.key{height:44px;border:1px solid var(--border);background:#263233;border-radius:7px;font:800 23px/1 ui-monospace,monospace;padding:0}.key:last-child{font:750 13px/1 system-ui}.key.chosen{background:var(--accent);color:#142004;border-color:var(--accent)}.parkeys .btn{height:44px;padding:4px 2px;font-size:14px;background:#292e23;border-color:#6b603c}.actions{display:flex;gap:7px;margin-top:12px}.actions .btn{flex:1;min-height:44px;padding:8px 4px}.actions .primary{flex:2}.message{font-size:13px;color:var(--amber);margin-top:8px}.rules{margin:16px 0 0;border-top:1px solid var(--border);padding-top:10px;color:var(--muted);font-size:13px}.rules summary{cursor:pointer;color:var(--ink);font-size:14px;font-weight:650}.rules ul{padding-left:20px;margin:8px 0;line-height:1.65}
 .overlay{position:fixed;inset:0;z-index:5;background:#07100deb;display:grid;place-items:center;overflow:auto;backdrop-filter:blur(5px)}.overlay[hidden]{display:none}.share-panel{width:min(96vw,720px);max-height:96dvh;overflow:auto;padding:12px}.share-panel canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--border);background:#10191b}.share-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.share-actions>*{flex:1 1 110px;min-height:44px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:8px 5px}.share-actions>a:not(.primary){color:var(--ink)}.share-note{font-size:12px;color:var(--muted);margin:6px 0 10px;min-height:1.3em;text-align:center}.close{display:block;margin:auto;min-height:44px;width:120px}.sr-only{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 @media(max-width:420px){.wrap{padding:12px 10px 24px}header{margin-bottom:8px}h1{font-size:20px}.digit{min-width:32px;height:43px;font-size:21px;padding:0 4px}.gap{width:25px;height:42px;margin:0 2px;font-size:20px}.screen{min-height:96px;padding:12px}.palette,.parkeys{gap:4px}.parkeys .btn{font-size:13px}.board{margin-bottom:9px}.share-actions>*{font-size:13px}.board-label{font-size:11px}}
+.share-hint{font-size:14px;color:var(--muted);text-align:center;margin:16px 0 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -25,7 +26,8 @@
 <div class="editor"><div class="selection" id="selection"></div><div class="palette" id="palette"></div></div>
 <div class="actions"><button class="btn" id="undo">戻す</button><button class="btn" id="clear">リセット</button><button class="btn primary" id="share-current">画像・共有</button></div>
 <div id="message" class="message" role="status" hidden></div>
-<details class="rules"><summary>ルール</summary><ul><li>1〜N（最大20）を順番固定で全て1回だけ使用。連結も可。</li><li>数字の間：+ − × ÷ ^ 連結。数字をタップ：( ) √ !。</li><li>階乗は0〜50の整数。平方根は正確な非負の有理数に限る。累乗は整数指数±100まで。</li><li>小数点、切り捨て、剰余、対数、三角関数なし。分数も厳密に計算。</li></ul></details>
+<details class="rules" open><summary>ルール</summary><ul><li>1〜N（最大20）を順番固定で全て1回だけ使用。連結も可。</li><li>数字の間：+ − × ÷ ^ 連結。数字をタップ：( ) √ !。</li><li>階乗は0〜50の整数。平方根は正確な非負の有理数に限る。累乗は整数指数±100まで。</li><li>小数点、切り捨て、剰余、対数、三角関数なし。分数も厳密に計算。</li></ul></details>
+<p class="share-hint">面白い数字ができたら、スクショを撮ってXで共有しよう！</p>
 </main>
 <div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-label="数式カード"><div class="share-panel">
 <canvas id="result-card" width="1200" height="675" role="img" aria-label="数式カード"></canvas>
@@ -113,8 +115,13 @@ $('undo').onclick=()=>{let p=history.pop();if(!p)return;({n,ops,left,right,sel}=
 $('share-current').onclick=()=>{try{const e=expression(),[a,b]=calc(e),value=b===1n?a.toString():a+'/'+b;drawCard(value,e);$('overlay').hidden=false;$('close').focus()}catch(err){message(err.message)}};
 $('close').onclick=()=>{$('overlay').hidden=true;$('share-current').focus()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('overlay').hidden){$('close').click();return}if(!$('overlay').hidden||sel.kind!=='gap')return;let op={'*':'×','/':'÷','+':'+','-':'-','^':'^',' ':'','Backspace':''}[e.key];if(op!==undefined&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();snapshot();ops[sel.i]=op;if(sel.i<n-2)sel.i++;render()}});
-reset();
-
+const startingFormulas=[["+","+","","+","×"],["+","×","+","+",""],["-","+","×","+",""],["×","×","","+","-"],["","+","-","+",""]];
+function startWith67(){
+ n=6;left=Array(n).fill('');right=Array(n).fill('');
+ ops=[...startingFormulas[Math.floor(Math.random()*startingFormulas.length)]];
+ sel={kind:'gap',i:0};history=[];message('');render();
+}
+startWith67();
 </script><script>
 const SHARE_URL='https://mol6235.github.io/mol.github/67-simulator/';
 let activeCard=null;
